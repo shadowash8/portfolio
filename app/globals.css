@@ -185,6 +185,44 @@ html[data-theme="dark"] {
   --tw-prose-td-borders: var(--border);
 }
 
+.prose :where(h1, h2, h3, h4, h5, h6):not(:where([class~="not-prose"] *)) {
+  font-family: var(--font-instrument), ui-serif, Georgia, serif;
+  font-weight: 400;
+  color: var(--foreground);
+  scroll-margin-top: 2rem;
+}
+
+.prose :where(h1, h2):not(:where([class~="not-prose"] *)) {
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.55rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.prose :where(h3):not(:where([class~="not-prose"] *)) {
+  margin-top: 2rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.2rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.prose :where(h4):not(:where([class~="not-prose"] *)) {
+  margin-top: 1.75rem;
+  margin-bottom: 0.4rem;
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.prose :where(h5, h6):not(:where([class~="not-prose"] *)) {
+  margin-top: 1.5rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+}
+
 .prose :where(a):not(:where([class~="not-prose"] *)) {
   text-decoration-line: underline;
   text-decoration-color: var(--border);

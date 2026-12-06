@@ -7,7 +7,7 @@ A window manager for the [[https://codeberg.org/river/river][river]] Wayland com
 ashrwm is currently around 900 lines of [[https://janet-lang.org][Janet]] but
 capable enough to use as my daily driver. 
 
-** features
+* features
 
 - Dynamic tiling with layouts
   - Tiling layout
@@ -25,9 +25,9 @@ capable enough to use as my daily driver.
 - Hot reload configuration
 - A REPL
 
-** install
+* install
 
-*** AUR
+** AUR
 #+BEGIN_SRC bash
 paru -S ashrwm
 #+END_SRC
@@ -38,13 +38,13 @@ OR
 paru -S ashrwm-git
 #+END_SRC
 
-*** building
+** building
 
 Run `zig build`. All dependencies will be fetched by Zig and built from source.
 
 Requires Zig 0.16, a statically linked Zig binary can be obtained from https://ziglang.org/download/.
 
-** usage
+* usage
 
 Run ashrwm inside [[river][https://codeberg.org/river/river]]. Requires river v0.4.5. It may be useful to start ashrwm from river's
 init script in ~~/.config/river/init~.
@@ -84,5 +84,5 @@ See [[https://github.com/shadowash8/ashrwm/blob/main/example/config.janet][examp
 [[/projects/ashrwm/gnx.png]]
 [[/projects/ashrwm/grid.png]]
 
-** credits
+* credits
 ashrwm is a fork of [[https://codeberg.org/ifreund/rijan][rijan]] made by the developer of river [[https://codeberg.org/ifreund][Isaac Freund]].

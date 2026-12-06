@@ -5,10 +5,82 @@ import parse from "uniorg-parse";
 import uniorg2rehype from "uniorg-rehype";
 import stringify from "rehype-stringify";
 import extractKeywords from "uniorg-extract-keywords";
+import type { Element, Root } from "hast";
 
 const postsDirectory = path.join(process.cwd(), "content/posts");
 const projectsDirectory = path.join(process.cwd(), "content/projects");
 const logsDirectory = path.join(process.cwd(), "content/logs");
+
+const headingTag = /^h([1-6])$/;
+
+/**
+ * Org files start their headings at level one, but every article already has
+ * an h1 for its title. Shift the headings so the shallowest one becomes an h2,
+ * keeping the document outline consistent across posts, logs, and projects.
+ */
+function normalizeHeadingLevels() {
+    return (tree: Root) => {
+        let shallowest = 7;
+
+        const findShallowest = (node: Root | Element) => {
+            if (node.type === "element") {
+                const match = headingTag.exec(node.tagName);
+                if (match) {
+                    shallowest = Math.min(shallowest, Number(match[1]));
+                }
+            }
+
+            if ("children" in node) {
+                for (const child of node.children) {
+                    if (child.type === "element") {
+                        findShallowest(child);
+                    }
+                }
+            }
+        };
+
+        findShallowest(tree);
+
+        if (shallowest === 7) return;
+
+        const shift = 2 - shallowest;
+        if (shift === 0) return;
+
+        const shiftLevels = (node: Root | Element) => {
+            if (node.type === "element") {
+                const match = headingTag.exec(node.tagName);
+                if (match) {
+                    const level = Math.min(
+                        6,
+                        Math.max(1, Number(match[1]) + shift),
+                    );
+                    node.tagName = `h${level}`;
+                }
+            }
+
+            if ("children" in node) {
+                for (const child of node.children) {
+                    if (child.type === "element") {
+                        shiftLevels(child);
+                    }
+                }
+            }
+        };
+
+        shiftLevels(tree);
+    };
+}
+
+function renderOrg(fileContents: string) {
+    const processor = unified()
+        .use(parse)
+        .use(extractKeywords)
+        .use(uniorg2rehype)
+        .use(normalizeHeadingLevels)
+        .use(stringify);
+
+    return processor.process(fileContents);
+}
 
 type OrgMetadata = {
     title?: string;
@@ -71,14 +143,7 @@ export async function getPostBySlug(slug: string) {
 
         const fileContents = fs.readFileSync(fullPath, "utf8");
 
-        // The unified processor
-        const processor = unified()
-            .use(parse)
-            .use(extractKeywords)
-            .use(uniorg2rehype)
-            .use(stringify);
-
-        const result = await processor.process(fileContents);
+        const result = await renderOrg(fileContents);
         const data = result.data as OrgMetadata;
 
         return {
@@ -126,14 +191,7 @@ export async function getProjectBySlug(slug: string) {
 
         const fileContents = fs.readFileSync(fullPath, "utf8");
 
-        // The unified processor
-        const processor = unified()
-            .use(parse)
-            .use(extractKeywords)
-            .use(uniorg2rehype)
-            .use(stringify);
-
-        const result = await processor.process(fileContents);
+        const result = await renderOrg(fileContents);
         const content = result.value.toString();
         const data = result.data as OrgMetadata;
 
@@ -177,14 +235,7 @@ export async function getLogBySlug(slug: string) {
 
         const fileContents = fs.readFileSync(fullPath, "utf8");
 
-        // The unified processor
-        const processor = unified()
-            .use(parse)
-            .use(extractKeywords)
-            .use(uniorg2rehype)
-            .use(stringify);
-
-        const result = await processor.process(fileContents);
+        const result = await renderOrg(fileContents);
         const data = result.data as OrgMetadata;
 
         return {
