@@ -85,9 +85,9 @@ export default function HomePage() {
 
         <div className="mt-9 overflow-hidden rounded-xl">
           <Image
-            src="/art.jpg"
-            width={644}
-            height={320}
+            src="/aot.jpg"
+            width={1280}
+            height={720}
             preload
             sizes="(max-width: 672px) calc(100vw - 3rem), 592px"
             alt="black-and-white woodblock-style illustration of clouds drifting over waves"
