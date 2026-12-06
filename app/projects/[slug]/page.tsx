@@ -1,29 +1,70 @@
-import { getProjectBySlug } from '@/app/lib/org';
-import { notFound } from 'next/navigation';
-import CustomLink from '@/app/components/ui/links';
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getProjectBySlug } from "@/app/lib/org";
 
-export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
-    const { slug } = await params;
+function parseTags(tags: unknown): string[] {
+  if (Array.isArray(tags)) {
+    return tags.map(String).map((tag) => tag.trim()).filter(Boolean);
+  }
+  if (typeof tags === "string") {
+    return tags
+      .split(",")
+      .map((tag) => tag.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
 
-    const post = await getProjectBySlug(slug);
+export default async function ProjectPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const project = await getProjectBySlug(slug);
 
-    if (!post) {
-        notFound();
-    }
+  if (!project) {
+    notFound();
+  }
 
-    return (
-        <article className="mb-8">
-            <header className="mb-8">
-                <CustomLink href={post.url} className="text-2xl font-semibold tracking-tighter">
-                    {post.title}
-                </CustomLink>
-                {post.tags && <p className="text-neutral-600 dark:text-neutral-400 text-sm">{post.tags}</p>}
-            </header>
+  const tags = parseTags(project.tags);
 
-            <div
-                className="prose prose-neutral prose-base dark:prose-invert prose-h1:text-xl prose-h2:text-lg prose-h3:text-md prose-h4:text-sm"
-                dangerouslySetInnerHTML={{ __html: post.content }}
-            />
-        </article>
-    );
+  return (
+    <article className="animate-rise">
+      <Link
+        href="/projects"
+        className="mb-10 inline-flex text-[13px] text-muted transition-colors hover:text-foreground"
+      >
+        ← projects
+      </Link>
+
+      <header className="mb-8">
+        <p className="text-[12.5px] text-subtle">project</p>
+        <h1 className="mt-1.5 font-serif text-[2.4rem] leading-[1.08] tracking-tight">
+          {project.url ? (
+            <a
+              href={project.url}
+              target="_blank"
+              rel="noreferrer"
+              className="underline-offset-4 transition-opacity hover:opacity-60"
+            >
+              {project.title}
+              <span className="ml-2 align-middle text-lg">↗</span>
+            </a>
+          ) : (
+            project.title
+          )}
+        </h1>
+
+        {tags.length > 0 && (
+          <p className="mt-2 text-[12px] text-subtle">{tags.join(" · ")}</p>
+        )}
+      </header>
+
+      <div
+        className="prose max-w-none text-[15.5px] leading-relaxed"
+        dangerouslySetInnerHTML={{ __html: project.content }}
+      />
+    </article>
+  );
 }

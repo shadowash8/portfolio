@@ -1,69 +1,62 @@
 "use client";
+
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import CustomLink from "@/app/components/ui/links";
-import { Lora } from "next/font/google";
+import { ThemeToggle } from "./theme-toggle";
 
 const navItems = {
-  "/posts": {
-    name: "posts",
-  },
-  "/logs": {
-    name: "logs",
-  },
-  "/projects": {
-    name: "projects",
-  },
-  "/shots": {
-    name: "shots",
-  },
-  "/links": {
-    name: "links",
-  },
-  "/about": {
-    name: "about",
-  },
+  "/posts": { name: "posts" },
+  "/logs": { name: "logs" },
+  "/projects": { name: "projects" },
+  "/shots": { name: "shots" },
+  "/links": { name: "links" },
+  "/about": { name: "about" },
 };
 
-const font = Lora({
-  subsets: ["latin"],
-});
+function NavLinks({ className = "" }: { className?: string }) {
+  const pathname = usePathname();
+
+  return (
+    <nav className={className}>
+      {Object.entries(navItems).map(([path, { name }]) => {
+        const isActive = pathname === path || pathname.startsWith(`${path}/`);
+
+        return (
+          <Link
+            key={path}
+            href={path}
+            aria-current={isActive ? "page" : undefined}
+            className={`text-[13px] transition-colors ${
+              isActive ? "text-foreground" : "text-muted hover:text-foreground"
+            }`}
+          >
+            {name}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
 
 export function Navbar() {
-  const pathname = usePathname();
   return (
-    <aside className="mt-16 mb-8 tracking-tight">
-      <div className="lg:sticky lg:top-20">
-        <nav
-          className="relative md:overflow-auto scroll-pr-6 md:relative"
-          id="nav"
+    <header className="sticky top-0 z-40 -mx-6 mb-14 border-b border-border/60 bg-background/90 px-6 backdrop-blur-md">
+      <div className="flex items-center justify-between gap-4 py-3.5">
+        <Link
+          href="/"
+          aria-label="A S H - home"
+          className="font-serif text-[19px] italic leading-none transition-opacity hover:opacity-60"
         >
-          <CustomLink
-            href="/"
-            className={`${font.className} text-4xl font-semibold`}
-          >
-            A S H
-          </CustomLink>
-          <div className="flex flex-row gap-4 mt-2">
-            {Object.entries(navItems).map(([path, { name }]) => {
-              const isActive = pathname.startsWith(path);
+          A S H
+        </Link>
 
-              return (
-                <CustomLink
-                  key={path}
-                  href={path}
-                  className={`py-1 transition-all ${
-                    isActive
-                      ? "underline decoration-2 underline-offset-4 font-medium"
-                      : "opacity-60 hover:opacity-100"
-                  }`}
-                >
-                  {name}
-                </CustomLink>
-              );
-            })}
-          </div>
-        </nav>
+        <div className="flex items-center gap-5">
+          <NavLinks className="hidden items-center gap-5 sm:flex" />
+          <ThemeToggle />
+        </div>
       </div>
-    </aside>
+
+      <NavLinks className="flex items-center gap-5 pb-3 sm:hidden" />
+    </header>
   );
 }

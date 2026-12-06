@@ -1,36 +1,48 @@
-import fs from 'fs';
-import path from 'path';
-import Image from 'next/image';
+import fs from "fs";
+import path from "path";
+import Image from "next/image";
+import PageHeader from "@/app/components/ui/page-header";
+
+function prettyName(filename: string) {
+  return filename
+    .replace(/\.[^.]+$/, "")
+    .replace(/[-_]+/g, " ")
+    .trim();
+}
 
 export default function ShotsPage() {
-    // Resolve the path to the public/shots folder
-    const shotsDirectory = path.join(process.cwd(), 'public/shots');
+  const shotsDirectory = path.join(process.cwd(), "public/shots");
+  const filenames = fs.readdirSync(shotsDirectory);
+  const photos = filenames.filter((file) => file.endsWith(".jpg"));
 
-    // Read the filenames, filtering for .jpg files
-    const filenames = fs.readdirSync(shotsDirectory);
-    const photos = filenames.filter((file) => file.endsWith('.jpg'));
+  return (
+    <section>
+      <PageHeader
+        eyebrow="photography"
+        title="shots"
+        description="some photos i took - light, places, and things that caught my eye."
+      />
 
-    return (
-        <section>
-            <header className="mb-4">
-                <p>
-                    some photos i took
-                </p>
-            </header>
-            <div className="grid grid-cols-1 gap-4">
-                {photos.map((src) => (
-                    <div key={src} className="break-inside-avoid">
-                        <Image
-                            src={`/shots/${src}`}
-                            alt={`Shot: ${src}`}
-                            width={1920}
-                            height={1080}
-                            className="w-full h-auto rounded-lg shadow-md"
-                            quality={75}
-                        />
-                    </div>
-                ))}
+      <div className="animate-rise rise-2 columns-1 gap-4 sm:columns-2">
+        {photos.map((src) => (
+          <figure key={src} className="mb-4 break-inside-avoid">
+            <div className="overflow-hidden rounded-xl bg-card">
+              <Image
+                src={`/shots/${src}`}
+                alt={`Photo: ${prettyName(src)}`}
+                width={1920}
+                height={1080}
+                sizes="(max-width: 640px) calc(100vw - 3rem), 320px"
+                className="h-auto w-full transition-transform duration-700 ease-out hover:scale-[1.02]"
+                quality={75}
+              />
             </div>
-        </section>
-    );
+            <figcaption className="mt-1.5 text-[11px] text-subtle">
+              <span className="truncate">{prettyName(src)}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
 }

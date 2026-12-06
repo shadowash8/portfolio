@@ -1,31 +1,89 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ─────────────────────────────────────────────
+   Theme tokens - deliberately monochrome
+   ───────────────────────────────────────────── */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fbfbfa;
+  --foreground: #111110;
+  --secondary: #3c3c3a;
+  --muted: #6e6e6a;
+  --subtle: #73736d;
+  --border: rgba(17, 17, 16, 0.12);
+  --card: #f2f2f0;
+  --card-strong: #ffffff;
+}
+
+[data-theme="dark"] {
+  --background: #0a0a0a;
+  --foreground: #ebebe9;
+  --secondary: #b8b8b4;
+  --muted: #8a8a85;
+  --subtle: #80807a;
+  --border: rgba(235, 235, 233, 0.13);
+  --card: #151514;
+  --card-strong: #101010;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #131313;
-    --foreground: #ededed;
+  :root:not([data-theme="light"]) {
+    --background: #0a0a0a;
+    --foreground: #ebebe9;
+    --secondary: #b8b8b4;
+    --muted: #8a8a85;
+    --subtle: #80807a;
+    --border: rgba(235, 235, 233, 0.13);
+    --card: #151514;
+    --card-strong: #101010;
   }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, monospace;
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-card: var(--card);
+  --color-card-strong: var(--card-strong);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
 }
 
-/* Base resets & theme defaults */
+/* ─────────────────────────────────────────────
+   Base
+   ───────────────────────────────────────────── */
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 @layer base {
   body {
     background-color: var(--background);
     color: var(--foreground);
-    font-family: var(--font-sans);
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-size: 15.5px;
+    line-height: 1.7;
+  }
+
+  ::selection {
+    background: var(--foreground);
+    color: var(--background);
   }
 
   h1,
@@ -34,32 +92,112 @@
   h4,
   h5,
   h6 {
-    font-family: var(--font-playfair), ui-serif, Georgia, serif;
+    font-family: var(--font-instrument), ui-serif, Georgia, serif;
+    font-weight: 400;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+    border-radius: 2px;
   }
 }
 
-/* Custom background pattern utilities */
-@utility bg-grid-pattern {
-  background-size: 40px 40px;
-  background-image:
-    linear-gradient(
-      to right,
-      color-mix(in srgb, currentColor 7%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, currentColor 7%, transparent) 1px,
-      transparent 1px
-    );
-  mask-image: radial-gradient(
-    ellipse 70% 60% at 50% 0%,
-    #000 60%,
-    transparent 100%
-  );
-  -webkit-mask-image: radial-gradient(
-    ellipse 70% 60% at 50% 0%,
-    #000 60%,
-    transparent 100%
-  );
+/* ─────────────────────────────────────────────
+   Small shared bits
+   ───────────────────────────────────────────── */
+
+@utility label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ─────────────────────────────────────────────
+   Motion
+   ───────────────────────────────────────────── */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.rise-1 {
+  animation-delay: 0.05s;
+}
+.rise-2 {
+  animation-delay: 0.15s;
+}
+.rise-3 {
+  animation-delay: 0.25s;
+}
+.rise-4 {
+  animation-delay: 0.35s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-rise {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ─────────────────────────────────────────────
+   Prose
+   ───────────────────────────────────────────── */
+
+.prose {
+  --tw-prose-body: var(--foreground);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-lead: var(--muted);
+  --tw-prose-links: var(--foreground);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-counters: var(--muted);
+  --tw-prose-bullets: var(--border);
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: var(--foreground);
+  --tw-prose-quote-borders: var(--border);
+  --tw-prose-captions: var(--muted);
+  --tw-prose-code: var(--foreground);
+  --tw-prose-pre-code: var(--foreground);
+  --tw-prose-pre-bg: var(--card);
+  --tw-prose-th-borders: var(--border);
+  --tw-prose-td-borders: var(--border);
+}
+
+.prose :where(a):not(:where([class~="not-prose"] *)) {
+  text-decoration-line: underline;
+  text-decoration-color: var(--border);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.prose :where(a):not(:where([class~="not-prose"] *)):hover {
+  text-decoration-color: var(--foreground);
+}
+
+.prose :where(code):not(:where([class~="not-prose"] *))::before,
+.prose :where(code):not(:where([class~="not-prose"] *))::after {
+  content: "";
 }

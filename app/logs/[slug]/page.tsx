@@ -1,28 +1,39 @@
-import { getLogBySlug } from '@/app/lib/org';
-import { notFound } from 'next/navigation';
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getLogBySlug } from "@/app/lib/org";
 
-export default async function LogPage({ params }: { params: Promise<{ slug: string }> }) {
-    const { slug } = await params;
+export default async function LogPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const log = await getLogBySlug(slug);
 
-    const log = await getLogBySlug(slug);
+  if (!log) {
+    notFound();
+  }
 
-    if (!log) {
-        notFound();
-    }
+  return (
+    <article className="animate-rise">
+      <Link
+        href="/logs"
+        className="mb-10 inline-flex text-[13px] text-muted transition-colors hover:text-foreground"
+      >
+        ← logs
+      </Link>
 
-    return (
-        <article className="mb-8">
-            <header className="mb-8">
-                <h1 className="text-2xl font-semibold tracking-tighter">
-                    {log.title}
-                </h1>
-                {log.date && <p className="text-neutral-600 dark:text-neutral-400">{log.date}</p>}
-            </header>
+      <header className="mb-8">
+        <p className="text-[12.5px] text-subtle">{log.date ?? "log"}</p>
+        <h1 className="mt-1.5 font-serif text-[2.4rem] leading-[1.08] tracking-tight">
+          {log.title}
+        </h1>
+      </header>
 
-            <div
-                className="prose prose-neutral prose-base dark:prose-invert prose-h1:text-xl prose-h2:text-lg prose-h3:text-md prose-h4:text-sm"
-                dangerouslySetInnerHTML={{ __html: log.content }}
-            />
-        </article>
-    );
+      <div
+        className="prose max-w-none text-[15.5px] leading-relaxed"
+        dangerouslySetInnerHTML={{ __html: log.content }}
+      />
+    </article>
+  );
 }

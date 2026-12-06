@@ -1,28 +1,39 @@
-import { getPostBySlug } from '@/app/lib/org';
-import { notFound } from 'next/navigation';
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getPostBySlug } from "@/app/lib/org";
 
-export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
-    const { slug } = await params;
+export default async function PostPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const post = await getPostBySlug(slug);
 
-    const post = await getPostBySlug(slug);
+  if (!post) {
+    notFound();
+  }
 
-    if (!post) {
-        notFound();
-    }
+  return (
+    <article className="animate-rise">
+      <Link
+        href="/posts"
+        className="mb-10 inline-flex text-[13px] text-muted transition-colors hover:text-foreground"
+      >
+        ← posts
+      </Link>
 
-    return (
-        <article className="mb-8">
-            <header className="mb-8">
-                <h1 className="text-2xl font-semibold tracking-tighter">
-                    {post.title}
-                </h1>
-                {post.date && <p className="text-neutral-600 dark:text-neutral-400">{post.date}</p>}
-            </header>
+      <header className="mb-8">
+        <p className="text-[12.5px] text-subtle">{post.date ?? "post"}</p>
+        <h1 className="mt-1.5 font-serif text-[2.4rem] leading-[1.08] tracking-tight">
+          {post.title}
+        </h1>
+      </header>
 
-            <div
-                className="prose prose-neutral prose-base dark:prose-invert prose-h1:text-xl prose-h2:text-lg prose-h3:text-md prose-h4:text-sm"
-                dangerouslySetInnerHTML={{ __html: post.content }}
-            />
-        </article>
-    );
+      <div
+        className="prose max-w-none text-[15.5px] leading-relaxed"
+        dangerouslySetInnerHTML={{ __html: post.content }}
+      />
+    </article>
+  );
 }

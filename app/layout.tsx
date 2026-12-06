@@ -1,22 +1,38 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import localFont from "next/font/local";
 import { Navbar } from "./components/nav";
 import { Footer } from "./components/footer";
-import Grain from "./components/grain";
 import "./globals.css";
 
-const font = Inter({
-  subsets: ["latin"],
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
+  weight: "100 900",
+  style: "normal",
+  variable: "--font-inter",
+  display: "swap",
 });
 
-const headingFont = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
+const instrument = localFont({
+  src: [
+    {
+      path: "./fonts/instrument-serif-regular-latin.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "./fonts/instrument-serif-italic-latin.woff2",
+      weight: "400",
+      style: "italic",
+    },
+  ],
+  variable: "--font-instrument",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "A S H",
-  description: "my website",
+  description:
+    "im a first-year computer science student and linux tinkerer who builds the tools he needs with free software.",
   alternates: {
     types: {
       "application/atom+xml": "/atom.xml",
@@ -24,23 +40,26 @@ export const metadata: Metadata = {
   },
 };
 
+const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body
-        className={`${font.className} ${headingFont.variable} antialiased max-w-xl mx-4 md:mx-auto my-4`}
+        className={`${inter.variable} ${instrument.variable} font-sans antialiased`}
       >
-        <main className="flex-auto min-w-0 my-4 flex flex-col px-2 md:px-0">
-          <div className="fixed inset-0 pointer-events-none bg-grid-pattern -z-10" />
-          <Grain opacity={0.05} fps={10} grainSize={2} />
+        <div className="mx-auto w-full max-w-[640px] px-6">
           <Navbar />
-          {children}
+          <main className="min-w-0">{children}</main>
           <Footer />
-        </main>
+        </div>
       </body>
     </html>
   );

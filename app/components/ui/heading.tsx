@@ -1,5 +1,3 @@
-import { Inter, Lora } from "next/font/google";
-
 type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 interface HeadingProps {
@@ -8,30 +6,24 @@ interface HeadingProps {
   children: React.ReactNode;
 }
 
-const font = Lora({
-  subsets: ["latin"],
-});
+const sizes: Record<HeadingLevel, string> = {
+  1: "text-4xl leading-[1.05] tracking-tight",
+  2: "text-xl leading-snug tracking-tight",
+  3: "text-base leading-snug",
+  4: "text-sm leading-snug",
+  5: "text-sm leading-snug",
+  6: "text-sm leading-snug",
+};
 
 export default function Heading({
   level = 1,
-  className,
+  className = "",
   children,
 }: HeadingProps) {
   const Tag = `h${level}` as `h${HeadingLevel}`;
 
-  const sizes: Record<HeadingLevel, string> = {
-    1: "text-2xl",
-    2: "text-xl",
-    3: "text-lg",
-    4: "text-base",
-    5: "text-sm",
-    6: "text-sm",
-  };
-
   return (
-    <Tag
-      className={`${font.className} ${sizes[level]} font-semibold tracking-tighter  ${className}`}
-    >
+    <Tag className={`font-serif font-normal ${sizes[level]} ${className}`}>
       {children}
     </Tag>
   );

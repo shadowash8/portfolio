@@ -10,7 +10,30 @@ const postsDirectory = path.join(process.cwd(), "content/posts");
 const projectsDirectory = path.join(process.cwd(), "content/projects");
 const logsDirectory = path.join(process.cwd(), "content/logs");
 
-function getReadableDate(dateString: String) {
+type OrgMetadata = {
+    title?: string;
+    description?: string;
+    date?: string;
+    tags?: string | string[];
+    url?: string;
+};
+
+function extractSummary(html: string) {
+    const match = html.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
+    if (!match) return "";
+
+    return match[1]
+        .replace(/<[^>]+>/g, "")
+        .replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function getReadableDate(dateString: string) {
     let formattedDate = null;
 
     if (dateString) {
@@ -56,13 +79,14 @@ export async function getPostBySlug(slug: string) {
             .use(stringify);
 
         const result = await processor.process(fileContents);
+        const data = result.data as OrgMetadata;
 
         return {
             slug: realSlug,
             content: result.value.toString(),
-            title: (result.data as any)?.title || realSlug,
-            description: (result.data as any)?.description || "",
-            date: getReadableDate((result.data as any)?.date) || null,
+            title: data.title || realSlug,
+            description: data.description || "",
+            date: getReadableDate(data.date || "") || null,
         };
     } catch (e) {
         console.error("Error parsing org file:", e);
@@ -110,13 +134,16 @@ export async function getProjectBySlug(slug: string) {
             .use(stringify);
 
         const result = await processor.process(fileContents);
+        const content = result.value.toString();
+        const data = result.data as OrgMetadata;
 
         return {
             slug: realSlug,
-            content: result.value.toString(),
-            title: (result.data as any)?.title || realSlug,
-            tags: (result.data as any)?.tags || null,
-            url: (result.data as any)?.url || null,
+            content,
+            title: data.title || realSlug,
+            tags: data.tags || null,
+            url: data.url || null,
+            summary: extractSummary(content),
         };
     } catch (e) {
         console.error("Error parsing org file:", e);
@@ -158,13 +185,14 @@ export async function getLogBySlug(slug: string) {
             .use(stringify);
 
         const result = await processor.process(fileContents);
+        const data = result.data as OrgMetadata;
 
         return {
             slug: realSlug,
             content: result.value.toString(),
-            title: (result.data as any)?.title || realSlug,
-            description: (result.data as any)?.description || "",
-            date: getReadableDate((result.data as any)?.date) || null,
+            title: data.title || realSlug,
+            description: data.description || "",
+            date: getReadableDate(data.date || "") || null,
         };
     } catch (e) {
         console.error("Error parsing org file:", e);
